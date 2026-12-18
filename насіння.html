@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Біологія: Будова насінини (Квасоля та Пшениця)</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення шрифту Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        botanic: {
+                            50: '#f4f8f4',
+                            100: '#e4efe4',
+                            200: '#c8dfc9',
+                            300: '#9ec5a1',
+                            400: '#6fa474',
+                            500: '#4b8651',
+                            600: '#386b3e',
+                            700: '#2e5533',
+                            800: '#27452b',
+                            900: '#213924',
+                        },
+                        sand: {
+                            50: '#fdfcf9',
+                            100: '#f8f5ec',
+                            200: '#efe7d2',
+                            300: '#e2d2af',
+                            400: '#d1b785',
+                            500: '#c29e61',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Плавні переходи та стилізація SVG-елементів */
+        body {
+            background-color: #fdfcf9;
+            color: #1f2937;
+            overflow-x: hidden;
+        }
+        .seed-part {
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .seed-part:hover {
+            filter: brightness(1.08) drop-shadow(0 0 6px rgba(75, 134, 81, 0.55));
+        }
+        .seed-part-active {
+            stroke: #15803d !important;
+            stroke-width: 3.5px !important;
+            filter: drop-shadow(0 0 8px rgba(21, 128, 61, 0.65));
+        }
+        /* Анімація води та набухання */
+        @keyframes ripple {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.03); opacity: 0.4; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        .water-ripple {
+            animation: ripple 3s infinite ease-in-out;
+        }
+        /* Лупа */
+        .magnifier-active {
+            cursor: zoom-in;
+        }
+        /* Скролбар */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8f5ec;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #9ec5a1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b8651;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-botanic-200 selection:text-botanic-900">
+
+    <!-- Верхня навігаційна панель -->
+    <header class="bg-gradient-to-r from-botanic-800 via-botanic-700 to-botanic-800 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <!-- Іконка паростка -->
+                    <div class="bg-botanic-500/30 p-2.5 rounded-2xl border border-botanic-400/30 backdrop-blur-sm">
+                        <svg class="w-8 h-8 text-botanic-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19V6m0 0c-2.5-3-7-3-7 1s4.5 4 7 1zm0 0c2.5-3 7-3 7 1s-4.5 4-7 1zM8 21h8"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider bg-botanic-600/80 text-botanic-100 px-2.5 py-0.5 rounded-full border border-botanic-400/30">Біологія • 6–7 клас</span>
+                            <span class="text-xs text-botanic-200 hidden sm:inline">Інтерактивний практикум</span>
+                        </div>
+                        <h1 class="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-white mt-0.5">
+                            Насінина: будова квасолі та пшениці
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Індикатор загального прогресу -->
+                <div class="flex items-center gap-3 bg-botanic-900/50 px-4 py-2 rounded-2xl border border-botanic-600/40 self-start md:self-auto">
+                    <div class="text-right">
+                        <div class="text-xs text-botanic-200">Прогрес уроку</div>
+                        <div id="global-progress-text" class="text-sm font-bold text-white">0% виконано</div>
+                    </div>
+                    <div class="w-24 h-2.5 bg-botanic-950 rounded-full overflow-hidden">
+                        <div id="global-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-lime-300 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вкладки навігації -->
+            <nav class="flex gap-2 overflow-x-auto pt-4 pb-1 no-scrollbar" aria-label="Вкладки уроку">
+                <button onclick="switchTab('theory')" id="tab-btn-theory" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap transition-all bg-white text-botanic-800 shadow-md">
+                    <span>🌱</span> 1. Теорія та схеми
+                </button>
+                <button onclick="switchTab('lab')" id="tab-btn-lab" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap transition-all bg-botanic-700/60 text-botanic-100 hover:bg-botanic-600/80">
+                    <span>🔬</span> 2. Віртуальна лабораторія
+                </button>
+                <button onclick="switchTab('trainer')" id="tab-btn-trainer" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap transition-all bg-botanic-700/60 text-botanic-100 hover:bg-botanic-600/80">
+                    <span>🧩</span> 3. Тренажер: підпиши малюнок
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-btn-quiz" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap transition-all bg-botanic-700/60 text-botanic-100 hover:bg-botanic-600/80">
+                    <span>✅</span> 4. Експрес-тест
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основний контент -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ===================================================================== -->
+        <!-- ВКЛАДКА 1: ТЕОРІЯ ТА СХЕМИ -->
+        <!-- ===================================================================== -->
+        <section id="tab-theory" class="tab-content space-y-6">
+            <!-- Вступний блок -->
+            <div class="bg-gradient-to-br from-botanic-50 to-sand-100 border border-botanic-200 rounded-3xl p-5 sm:p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-botanic-900">Що таке насінина?</h2>
+                        <p class="text-gray-700 mt-1.5 leading-relaxed text-sm sm:text-base">
+                            <strong>Насінина</strong> — це генеративний орган рослини, який утворюється із насінного зачатка після запліднення. Вона містить <strong>зародок</strong> майбутньої рослини, <strong>запас поживних речовин</strong> та захищена <strong>насінною шкіркою</strong>. Натискайте на будь-яку частину схем нижче, щоб дослідити її будову та функції!
+                        </p>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        <span class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            Дводольні: Квасоля
+                        </span>
+                        <span class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                            Однодольні: Пшениця
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Інтерактивні схеми + картка деталей -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Схема 1: Квасоля (Дводольні) -->
+                <div class="lg:col-span-4 bg-white rounded-3xl border border-sand-200 shadow-sm p-5 flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Клас Дводольні</span>
+                            <h3 class="text-lg font-bold text-gray-900">Насінина квасолі</h3>
+                        </div>
+                        <span class="text-xs bg-sand-100 text-gray-600 px-2.5 py-1 rounded-lg font-medium">Без ендосперму</span>
+                    </div>
+
+                    <!-- Векторна схема квасолі (поздовжній розріз та зовнішній вигляд) -->
+                    <div class="bg-sand-50 rounded-2xl p-3 border border-sand-200/80 flex-grow flex items-center justify-center">
+                        <svg viewBox="0 0 340 310" class="w-full h-auto max-h-[300px]" aria-label="Схема будови насінини квасолі">
+                            <!-- Підпис зовнішнього вигляду -->
+                            <text x="72" y="24" font-size="11" font-weight="700" fill="#4b5563" text-anchor="middle">Зовнішній вигляд</text>
+                            
+                            <!-- Зовнішня насінина (ліворуч) -->
+                            <g transform="translate(15, 35)">
+                                <!-- Насінна шкірка (зовнішня) -->
+                                <path class="seed-part" data-part="seed_coat" onclick="selectTheoryPart('seed_coat')"
+                                    d="M 55 15 C 95 15, 110 70, 110 120 C 110 175, 90 225, 55 225 C 30 225, 25 190, 35 155 C 43 130, 43 105, 35 80 C 25 45, 30 15, 55 15 Z"
+                                    fill="#b4533c" stroke="#7c2d12" stroke-width="2.5"/>
+                                <!-- Блік на шкірці -->
+                                <path d="M 75 35 C 90 55, 95 95, 92 145" fill="none" stroke="#d97757" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+                                <!-- Рубчик (Hilum) -->
+                                <ellipse class="seed-part" data-part="hilum" onclick="selectTheoryPart('hilum')"
+                                    cx="38" cy="118" rx="5" ry="16" fill="#fef3c7" stroke="#78350f" stroke-width="1.8"/>
+                                <!-- Насінний вхід / Мікропіле -->
+                                <circle class="seed-part" data-part="micropyle" onclick="selectTheoryPart('micropyle')"
+                                    cx="39" cy="95" r="4" fill="#1f2937" stroke="#fef3c7" stroke-width="1.5"/>
+                                
+                                <!-- Виноски ліворуч -->
+                                <line x1="38" y1="95" x2="10" y2="75" stroke="#374151" stroke-width="1.2" stroke-dasharray="2,2"/>
+                                <text x="5" y="70" font-size="10" font-weight="600" fill="#1f2937">Мікропіле</text>
+
+                                <line x1="35" y1="118" x2="8" y2="125" stroke="#374151" stroke-width="1.2" stroke-dasharray="2,2"/>
+                                <text x="2" y="138" font-size="10" font-weight="600" fill="#1f2937">Рубчик</text>
+                            </g>
+
+                            <!-- Підпис внутрішньої будови -->
+                            <text x="235" y="24" font-size="11" font-weight="700" fill="#4b5563" text-anchor="middle">Внутрішня будова</text>
+
+                            <!-- Розкрита насінина (праворуч) -->
+                            <g transform="translate(155, 35)">
+                                <!-- Контур насінної шкірки на зрізі -->
+                                <path class="seed-part" data-part="seed_coat" onclick="selectTheoryPart('seed_coat')"
+                                    d="M 65 10 C 125 10, 150 65, 150 120 C 150 180, 120 230, 65 230 C 30 230, 22 190, 35 155 C 45 128, 45 108, 35 80 C 22 45, 30 10, 65 10 Z"
+                                    fill="#9a3412" stroke="#7c2d12" stroke-width="2"/>
+                                
+                                <!-- Сім'ядоля (основна маса) -->
+                                <path class="seed-part" data-part="cotyledons" onclick="selectTheoryPart('cotyledons')"
+                                    d="M 66 16 C 118 16, 142 68, 142 120 C 142 175, 114 223, 66 223 C 38 223, 30 186, 42 153 C 51 127, 51 108, 42 82 C 30 48, 38 16, 66 16 Z"
+                                    fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+
+                                <!-- Друга сім'ядоля (виглядає ззаду для об'єму) -->
+                                <path class="seed-part" data-part="cotyledons" onclick="selectTheoryPart('cotyledons')"
+                                    d="M 85 18 C 132 24, 154 72, 154 120 C 154 170, 130 214, 85 220 C 118 205, 138 166, 138 120 C 138 74, 118 33, 85 18 Z"
+                                    fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+
+                                <!-- ЗАРОДОК КВАСОЛІ -->
+                                <!-- Зародковий корінець -->
+                                <path class="seed-part" data-part="radicle" onclick="selectTheoryPart('radicle')"
+                                    d="M 46 86 C 36 74, 38 52, 50 45 C 56 54, 57 72, 54 88 Z"
+                                    fill="#86efac" stroke="#15803d" stroke-width="2"/>
+                                
+                                <!-- Зародкове стебельце -->
+                                <path class="seed-part" data-part="hypocotyl" onclick="selectTheoryPart('hypocotyl')"
+                                    d="M 46 86 L 54 88 L 57 106 L 47 106 Z"
+                                    fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+
+                                <!-- Зародкова брунечка (листочки) -->
+                                <path class="seed-part" data-part="plumule" onclick="selectTheoryPart('plumule')"
+                                    d="M 47 106 C 45 122, 54 134, 64 130 C 67 120, 62 110, 57 106 Z M 55 107 C 63 113, 72 122, 68 132 C 60 132, 54 122, 52 110 Z"
+                                    fill="#22c55e" stroke="#14532d" stroke-width="1.8"/>
+
+                                <!-- Підписи-маркери -->
+                                <text x="95" y="120" font-size="11" font-weight="700" fill="#854d0e" text-anchor="middle" pointer-events="none">Сім'ядолі</text>
+                                <text x="95" y="133" font-size="9" fill="#a16207" text-anchor="middle" pointer-events="none">(запас речовин)</text>
+                            </g>
+                        </svg>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2.5 text-center">👆 Натисніть на шкірку, рубчик, сім'ядолі або частини зародка</p>
+                </div>
+
+                <!-- Схема 2: Пшениця (Однодольні) -->
+                <div class="lg:col-span-4 bg-white rounded-3xl border border-sand-200 shadow-sm p-5 flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Клас Однодольні</span>
+                            <h3 class="text-lg font-bold text-gray-900">Зернівка пшениці</h3>
+                        </div>
+                        <span class="text-xs bg-amber-50 text-amber-800 px-2.5 py-1 rounded-lg font-medium border border-amber-200">Є ендосперм</span>
+                    </div>
+
+                    <!-- Векторна схема поздовжнього розрізу зернівки пшениці -->
+                    <div class="bg-sand-50 rounded-2xl p-3 border border-sand-200/80 flex-grow flex items-center justify-center">
+                        <svg viewBox="0 0 340 310" class="w-full h-auto max-h-[300px]" aria-label="Схема будови зернівки пшениці">
+                            <text x="170" y="24" font-size="11" font-weight="700" fill="#4b5563" text-anchor="middle">Поздовжній розріз зернівки</text>
+
+                            <g transform="translate(65, 32)">
+                                <!-- Чубчик (волоски на верхівці зернівки) -->
+                                <path d="M 92 14 L 86 2 M 100 12 L 98 0 M 108 12 L 110 0 M 116 14 L 122 2" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/>
+
+                                <!-- Зрослий оплодень і насінна шкірка (зовнішній контур) -->
+                                <path class="seed-part" data-part="pericarp_coat" onclick="selectTheoryPart('pericarp_coat')"
+                                    d="M 104 12 C 155 12, 180 65, 180 135 C 180 205, 152 252, 104 252 C 56 252, 28 205, 28 135 C 28 65, 53 12, 104 12 Z"
+                                    fill="#d97706" stroke="#92400e" stroke-width="2.5"/>
+
+                                <!-- Ендосперм (основна борошниста частина) -->
+                                <path class="seed-part" data-part="endosperm" onclick="selectTheoryPart('endosperm')"
+                                    d="M 104 20 C 148 20, 171 68, 171 135 C 171 190, 152 232, 118 242 C 114 210, 95 175, 65 165 C 45 158, 37 150, 37 135 C 37 68, 60 20, 104 20 Z"
+                                    fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+                                
+                                <!-- Зерна крохмалю (декоративні цятки в ендоспермі) -->
+                                <g fill="#fde047" opacity="0.8" pointer-events="none">
+                                    <circle cx="95" cy="65" r="4"/><circle cx="122" cy="78" r="5"/><circle cx="80" cy="105" r="4.5"/>
+                                    <circle cx="135" cy="115" r="4"/><circle cx="108" cy="135" r="5.5"/><circle cx="142" cy="155" r="4.5"/>
+                                    <circle cx="125" cy="185" r="4"/>
+                                </g>
+                                <text x="108" y="95" font-size="12" font-weight="700" fill="#854d0e" text-anchor="middle" pointer-events="none">Ендосперм</text>
+                                <text x="108" y="110" font-size="9" fill="#a16207" text-anchor="middle" pointer-events="none">(крохмаль і білки)</text>
+
+                                <!-- Щиток (видозмінена єдина сім'ядоля) -->
+                                <path class="seed-part" data-part="scutellum" onclick="selectTheoryPart('scutellum')"
+                                    d="M 42 158 C 68 163, 98 182, 112 238 C 102 243, 92 243, 84 240 C 78 200, 62 180, 40 172 Z"
+                                    fill="#bef264" stroke="#4d7c0f" stroke-width="2"/>
+
+                                <!-- Зародкова брунечка (пшениця) -->
+                                <path class="seed-part" data-part="plumule" onclick="selectTheoryPart('plumule')"
+                                    d="M 44 175 C 58 178, 70 188, 72 204 C 60 206, 48 198, 43 188 Z"
+                                    fill="#22c55e" stroke="#14532d" stroke-width="1.8"/>
+
+                                <!-- Зародкове стебельце (пшениця) -->
+                                <path class="seed-part" data-part="hypocotyl" onclick="selectTheoryPart('hypocotyl')"
+                                    d="M 46 203 L 66 204 L 66 216 L 48 216 Z"
+                                    fill="#4ade80" stroke="#15803d" stroke-width="1.8"/>
+
+                                <!-- Зародковий корінець (пшениця) -->
+                                <path class="seed-part" data-part="radicle" onclick="selectTheoryPart('radicle')"
+                                    d="M 48 216 L 66 216 C 68 230, 64 240, 56 242 C 48 240, 45 228, 48 216 Z"
+                                    fill="#86efac" stroke="#15803d" stroke-width="2"/>
+
+                                <!-- Виноски для дрібних деталей -->
+                                <line x1="90" y1="185" x2="188" y2="185" stroke="#374151" stroke-width="1.2" stroke-dasharray="2,2"/>
+                                <text x="192" y="188" font-size="10" font-weight="600" fill="#1f2937">Щиток</text>
+
+                                <line x1="175" y1="55" x2="195" y2="45" stroke="#374151" stroke-width="1.2" stroke-dasharray="2,2"/>
+                                <text x="198" y="42" font-size="10" font-weight="600" fill="#1f2937">Оплодень</text>
+                                <text x="198" y="53" font-size="9" fill="#4b5563">+ шкірка</text>
+                            </g>
+                        </svg>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2.5 text-center">👆 Натисніть на оплодень, ендосперм, щиток або частини зародка</p>
+                </div>
+
+                <!-- Картка детального опису вибраної частини -->
+                <div class="lg:col-span-4 bg-white rounded-3xl border border-botanic-200 shadow-md p-6 flex flex-col justify-between min-h-[380px]">
+                    <div id="part-info-card">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span id="part-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-botanic-100 text-botanic-800">
+                                Загальна будова
+                            </span>
+                        </div>
+                        <h3 id="part-title" class="text-2xl font-extrabold text-gray-900 mb-3">
+                            Оберіть елемент на схемі
+                        </h3>
+                        <p id="part-desc" class="text-gray-700 leading-relaxed text-sm sm:text-base mb-4">
+                            Натисніть на будь-яку структуру насінини квасолі або зернівки пшениці ліворуч, щоб дізнатися про її будову, походження та біологічну роль.
+                        </p>
+                        <div class="bg-botanic-50 border border-botanic-200/80 rounded-2xl p-4">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-botanic-700 mb-1">💡 Головна функція:</h4>
+                            <p id="part-func" class="text-sm text-botanic-950 font-medium">
+                                Забезпечення захисту, живлення та розвитку нової квіткової рослини.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Швидкі кнопки вибору структур -->
+                    <div class="mt-6 pt-4 border-t border-gray-100">
+                        <div class="text-xs font-semibold text-gray-500 mb-2">Швидкий перехід до структур:</div>
+                        <div class="flex flex-wrap gap-1.5" id="quick-part-buttons">
+                            <!-- Генерується через JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Порівняльна таблиця-довідник -->
+            <div class="bg-white rounded-3xl border border-sand-200 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 bg-sand-100/80 border-b border-sand-200 flex items-center justify-between">
+                    <h3 class="font-bold text-gray-900 text-base sm:text-lg">📊 Порівняльна характеристика насінин</h3>
+                    <span class="text-xs text-gray-600 hidden sm:inline">Ключові відмінності однодольних та дводольних</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-botanic-50 text-botanic-900 border-b border-botanic-200">
+                                <th class="py-3.5 px-5 font-bold">Ознака для порівняння</th>
+                                <th class="py-3.5 px-5 font-bold text-emerald-800">Квасоля (Дводольні)</th>
+                                <th class="py-3.5 px-5 font-bold text-amber-800">Пшениця (Однодольні)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr class="hover:bg-sand-50/70 transition-colors">
+                                <td class="py-3 px-5 font-semibold text-gray-800">Зовнішній покрив</td>
+                                <td class="py-3 px-5 text-gray-700">Насінна шкірка гладенька, легко знімається після набухання</td>
+                                <td class="py-3 px-5 text-gray-700">Оплодень і насінна шкірка щільно зрослися (не знімаються)</td>
+                            </tr>
+                            <tr class="hover:bg-sand-50/70 transition-colors">
+                                <td class="py-3 px-5 font-semibold text-gray-800">Кількість сім'ядоль</td>
+                                <td class="py-3 px-5 text-gray-700"><strong>Дві</strong> великі м'ясисті сім'ядолі</td>
+                                <td class="py-3 px-5 text-gray-700"><strong>Одна</strong> тонка сім'ядоля у вигляді <em>щитка</em></td>
+                            </tr>
+                            <tr class="hover:bg-sand-50/70 transition-colors">
+                                <td class="py-3 px-5 font-semibold text-gray-800">Місце запасу поживних речовин</td>
+                                <td class="py-3 px-5 text-gray-700">Безпосередньо у <strong>сім'ядолях</strong> (ендосперм відсутній)</td>
+                                <td class="py-3 px-5 text-gray-700">В окремій запасаючій тканині — <strong>ендоспермі</strong></td>
+                            </tr>
+                            <tr class="hover:bg-sand-50/70 transition-colors">
+                                <td class="py-3 px-5 font-semibold text-gray-800">Будова зародка</td>
+                                <td class="py-3 px-5 text-gray-700" colspan="2">Спільна: зародковий корінець, зародкове стебельце, зародкова брунечка та сім'ядоля(-і)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ВКЛАДКА 2: ВІРТУАЛЬНА ЛАБОРАТОРІЯ -->
+        <!-- ===================================================================== -->
+        <section id="tab-lab" class="tab-content hidden space-y-6">
+            <!-- Шапка лабораторної роботи -->
+            <div class="bg-white rounded-3xl border border-botanic-200 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-botanic-700 bg-botanic-100 px-3 py-1 rounded-full mb-2">
+                        <span>🔬</span> Лабораторне дослідження
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900">Дослідження будови насінини (на прикладі квасолі та пшениці)</h2>
+                    <p class="text-sm text-gray-600 mt-1">Виконуйте кроки експерименту послідовно, використовуйте лабораторну лупу та заповніть протокол дослідження.</p>
+                </div>
+                <button onclick="resetLab()" class="self-start md:self-auto px-4 py-2 rounded-xl text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
+                    🔄 Почати дослід заново
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Ліва панель: Покрокова інструкція та інструменти -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white rounded-3xl border border-sand-200 p-5 shadow-sm">
+                        <h3 class="font-bold text-gray-900 text-base mb-3 flex items-center justify-between">
+                            <span>Хід виконання роботи</span>
+                            <span id="lab-step-badge" class="text-xs bg-botanic-600 text-white px-2.5 py-0.5 rounded-full">Крок 1 з 5</span>
+                        </h3>
+
+                        <!-- Список кроків -->
+                        <div class="space-y-2.5" id="lab-steps-list">
+                            <!-- Крок 1 -->
+                            <button onclick="executeLabStep(1)" id="lab-btn-1" class="w-full text-left p-3.5 rounded-2xl border-2 border-botanic-500 bg-botanic-50 transition-all flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-botanic-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <div>
+                                    <div class="font-bold text-sm text-gray-900">Замочування насінин у воді</div>
+                                    <div class="text-xs text-gray-600 mt-0.5">Помістіть сухі насінини у склянку з водою для набухання (12–24 год).</div>
+                                </div>
+                            </button>
+
+                            <!-- Крок 2 -->
+                            <button onclick="executeLabStep(2)" id="lab-btn-2" disabled class="w-full text-left p-3.5 rounded-2xl border border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed transition-all flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-gray-400 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <div>
+                                    <div class="font-bold text-sm text-gray-900">Зняття насінної шкірки (квасоля)</div>
+                                    <div class="text-xs text-gray-600 mt-0.5">Зніміть розм'якшену шкірку з набухлої квасолі пінцетом.</div>
+                                </div>
+                            </button>
+
+                            <!-- Крок 3 -->
+                            <button onclick="executeLabStep(3)" id="lab-btn-3" disabled class="w-full text-left p-3.5 rounded-2xl border border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed transition-all flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-gray-400 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                <div>
+                                    <div class="font-bold text-sm text-gray-900">Розділення сім'ядоль квасолі</div>
+                                    <div class="text-xs text-gray-600 mt-0.5">Розкрийте дві сім'ядолі, щоб побачити зародок всередині.</div>
+                                </div>
+                            </button>
+
+                            <!-- Крок 4 -->
+                            <button onclick="executeLabStep(4)" id="lab-btn-4" disabled class="w-full text-left p-3.5 rounded-2xl border border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed transition-all flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-gray-400 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                <div>
+                                    <div class="font-bold text-sm text-gray-900">Поздовжній розріз зернівки пшениці</div>
+                                    <div class="text-xs text-gray-600 mt-0.5">Розріжте зернівку скальпелем уздовж, щоб побачити ендосперм та зародок.</div>
+                                </div>
+                            </button>
+
+                            <!-- Крок 5 -->
+                            <button onclick="executeLabStep(5)" id="lab-btn-5" disabled class="w-full text-left p-3.5 rounded-2xl border border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed transition-all flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-gray-400 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
+                                <div>
+                                    <div class="font-bold text-sm text-gray-900">Дослідження під лупою (2.5×)</div>
+                                    <div class="text-xs text-gray-600 mt-0.5">Увімкніть збільшувальне скло для детального огляду зародків.</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Журнал спостережень (динамічний коментар) -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-3xl p-5">
+                        <div class="flex items-center gap-2 text-amber-800 font-bold text-sm mb-1.5">
+                            <span>📝</span> Спостереження лаборанта:
+                        </div>
+                        <p id="lab-observation-text" class="text-sm text-amber-950 leading-relaxed">
+                            На чашці Петрі знаходяться сухі насінини квасолі та зернівки пшениці. Вони тверді, мають невеликий об'єм та перебувають у стані спокою. Натисніть <strong>«Крок 1»</strong>, щоб налити води.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Права панель: Інтерактивний лабораторний стіл -->
+                <div class="lg:col-span-7 flex flex-col gap-4">
+                    <div class="bg-white rounded-3xl border border-sand-200 p-4 sm:p-6 shadow-sm flex flex-col">
+                        <!-- Верхня панель столу -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-gray-100">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                <span class="font-bold text-gray-800 text-sm">Лабораторний стіл (Чашка Петрі)</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleMagnifier()" id="magnifier-toggle-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-botanic-300 bg-botanic-50 text-botanic-800 hover:bg-botanic-100 transition-all flex items-center gap-1.5">
+                                    <span>🔍</span> Лупа: ВИМК
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Сцена візуалізації -->
+                        <div id="lab-canvas-container" class="relative my-4 bg-gradient-to-b from-slate-50 to-sand-100 rounded-2xl border border-sand-200 overflow-hidden flex items-center justify-center min-h-[340px]">
+                            <svg id="lab-svg" viewBox="0 0 600 340" class="w-full h-auto max-h-[360px] transition-transform duration-300">
+                                <!-- Чашка Петрі (фон) -->
+                                <ellipse cx="300" cy="175" rx="265" ry="145" fill="#e2e8f0" opacity="0.45"/>
+                                <ellipse cx="300" cy="170" rx="255" ry="138" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+                                
+                                <!-- Вода (прихована до Кроку 1) -->
+                                <ellipse id="lab-water" cx="300" cy="170" rx="246" ry="130" fill="#bae6fd" opacity="0" class="transition-opacity duration-1000 water-ripple"/>
+
+                                <!-- Розділювач зразків -->
+                                <line x1="300" y1="50" x2="300" y2="290" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="6,6"/>
+                                <text x="175" y="65" font-size="13" font-weight="700" fill="#475569" text-anchor="middle">Зразок №1: Квасоля</text>
+                                <text x="425" y="65" font-size="13" font-weight="700" fill="#475569" text-anchor="middle">Зразок №2: Пшениця</text>
+
+                                <!-- ================= ЗРАЗОК 1: КВАСОЛЯ ================= -->
+                                <g id="lab-bean-group" transform="translate(175, 175) scale(1)">
+                                    <!-- Стан А: Ціла насінина (суха -> набухла) -->
+                                    <g id="lab-bean-whole">
+                                        <path d="M -15 -65 C 35 -65, 52 -15, 52 25 C 52 70, 30 105, -15 105 C -42 105, -48 75, -36 45 C -26 22, -26 2, -36 -20 C -48 -50, -42 -65, -15 -65 Z"
+                                              fill="#b4533c" stroke="#7c2d12" stroke-width="2.5"/>
+                                        <!-- Рубчик -->
+                                        <ellipse cx="-33" cy="12" rx="4.5" ry="14" fill="#fef3c7" stroke="#78350f" stroke-width="1.5"/>
+                                        <!-- Мікропіле -->
+                                        <circle cx="-32" cy="-8" r="3.5" fill="#1f2937"/>
+                                    </g>
+
+                                    <!-- Стан Б: Знята шкірка (лежить поруч) -->
+                                    <g id="lab-bean-peeled-coat" opacity="0" transform="translate(-85, 25) rotate(-18)">
+                                        <path d="M -10 -45 C 20 -45, 30 -10, 30 18 C 30 45, 18 65, -10 65 C -25 65, -28 45, -20 25 C -15 12, -15 0, -20 -12 C -28 -32, -25 -45, -10 -45 Z"
+                                              fill="#9a3412" stroke="#7c2d12" stroke-width="2" opacity="0.85"/>
+                                        <text x="0" y="80" font-size="10" font-weight="600" fill="#7c2d12" text-anchor="middle">Знята шкірка</text>
+                                    </g>
+
+                                    <!-- Стан В: Оголені сім'ядолі (закриті) -->
+                                    <g id="lab-bean-cotyledon-closed" opacity="0">
+                                        <path d="M -15 -62 C 32 -62, 48 -14, 48 24 C 48 66, 28 100, -15 100 C -40 100, -45 72, -34 43 C -25 21, -25 2, -34 -19 C -45 -47, -40 -62, -15 -62 Z"
+                                              fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>
+                                    </g>
+
+                                    <!-- Стан Г: Розділені сім'ядолі з видимим зародком -->
+                                    <g id="lab-bean-opened" opacity="0">
+                                        <!-- Ліва сім'ядоля -->
+                                        <path d="M -25 -62 C -72 -62, -88 -14, -88 24 C -88 66, -68 100, -25 100 C 0 100, 5 72, -6 43 C -15 21, -15 2, -6 -19 C 5 -47, 0 -62, -25 -62 Z"
+                                              fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+                                        <!-- Права сім'ядоля -->
+                                        <path d="M 15 -62 C 62 -62, 78 -14, 78 24 C 78 66, 58 100, 15 100 C -10 100, -15 72, -4 43 C 5 21, 5 2, -4 -19 C -15 -47, -10 -62, 15 -62 Z"
+                                              fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                                        
+                                        <!-- Зародок на правій сім'ядолі -->
+                                        <g transform="translate(-5, -15)">
+                                            <!-- Корінець -->
+                                            <path d="M 0 0 C -8 -12, -6 -30, 4 -36 C 10 -28, 10 -12, 7 2 Z" fill="#86efac" stroke="#15803d" stroke-width="1.8"/>
+                                            <!-- Стебельце -->
+                                            <rect x="0" y="0" width="8" height="14" fill="#4ade80" stroke="#15803d" stroke-width="1.8"/>
+                                            <!-- Брунечка -->
+                                            <path d="M 0 14 C -2 28, 6 38, 15 34 C 17 25, 13 17, 8 14 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.8"/>
+                                        </g>
+                                        <text x="0" y="118" font-size="11" font-weight="700" fill="#15803d" text-anchor="middle">2 сім'ядолі + зародок</text>
+                                    </g>
+                                </g>
+
+                                <!-- ================= ЗРАЗОК 2: ПШЕНИЦЯ ================= -->
+                                <g id="lab-wheat-group" transform="translate(425, 175) scale(1)">
+                                    <!-- Стан А: Ціла зернівка -->
+                                    <g id="lab-wheat-whole">
+                                        <path d="M 0 -65 C 32 -65, 46 -30, 46 15 C 46 60, 30 90, 0 90 C -30 90, -46 60, -46 15 C -46 -30, -32 -65, 0 -65 Z"
+                                              fill="#d97706" stroke="#92400e" stroke-width="2.5"/>
+                                        <!-- Борозенка зернівки -->
+                                        <path d="M 0 -55 L 0 80" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+                                        <!-- Чубчик -->
+                                        <path d="M -8 -65 L -12 -74 M 0 -65 L 0 -76 M 8 -65 L 12 -74" stroke="#b45309" stroke-width="1.5"/>
+                                    </g>
+
+                                    <!-- Стан Б: Розрізана вздовж зернівка -->
+                                    <g id="lab-wheat-cut" opacity="0">
+                                        <!-- Оплодень + шкірка -->
+                                        <path d="M 0 -68 C 36 -68, 52 -30, 52 15 C 52 62, 34 94, 0 94 C -34 94, -52 62, -52 15 C -52 -30, -36 -68, 0 -68 Z"
+                                              fill="#d97706" stroke="#92400e" stroke-width="2.5"/>
+                                        <!-- Ендосперм -->
+                                        <path d="M 0 -61 C 30 -61, 44 -26, 44 15 C 44 52, 32 80, 10 86 C 6 64, -6 40, -28 34 C -40 30, -44 24, -44 15 C -44 -26, -30 -61, 0 -61 Z"
+                                              fill="#fef9c3" stroke="#eab308" stroke-width="1.8"/>
+                                        <!-- Щиток -->
+                                        <path d="M -40 30 C -22 33, -2 46, 6 84 C 0 87, -8 87, -14 85 C -18 58, -28 45, -42 39 Z"
+                                              fill="#bef264" stroke="#4d7c0f" stroke-width="1.8"/>
+                                        <!-- Зародок (брунечка, стебельце, корінець) -->
+                                        <path d="M -38 42 C -28 44, -20 51, -18 61 C -26 62, -35 57, -39 50 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.5"/>
+                                        <path d="M -36 61 L -22 61 L -22 82 C -26 86, -33 86, -36 82 Z" fill="#86efac" stroke="#15803d" stroke-width="1.5"/>
+
+                                        <text x="8" y="-10" font-size="11" font-weight="700" fill="#854d0e" text-anchor="middle">Ендосперм</text>
+                                        <text x="0" y="114" font-size="11" font-weight="700" fill="#92400e" text-anchor="middle">Ендосперм + зародок</text>
+                                    </g>
+                                </g>
+                            </svg>
+
+                            <!-- Оверлей-індикатор лупи -->
+                            <div id="magnifier-badge" class="hidden absolute top-3 right-3 bg-botanic-800/90 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md backdrop-blur-sm">
+                                🔍 Режим збільшення 1.45× (наведіть або натисніть)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Протокол лабораторної роботи (Інтерактивна таблиця-перевірка) -->
+                    <div class="bg-white rounded-3xl border border-botanic-200 p-5 sm:p-6 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-base sm:text-lg">📋 Протокол дослідження (Заповніть висновки)</h3>
+                                <p class="text-xs text-gray-500">Оберіть правильні варіанти у випадаючих списках на основі проведеного досліду.</p>
+                            </div>
+                            <button onclick="checkLabProtocol()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-botanic-600 hover:bg-botanic-700 text-white shadow-sm transition-all self-start sm:self-auto">
+                                Перевірити протокол
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                            <!-- Поле 1 -->
+                            <div class="bg-sand-50 p-3.5 rounded-2xl border border-sand-200">
+                                <label class="block font-semibold text-gray-800 mb-1.5">1. Що сталося з насінинами у воді?</label>
+                                <select id="proto-q1" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm focus:border-botanic-500 focus:outline-none">
+                                    <option value="">— Оберіть спостереження —</option>
+                                    <option value="swelled">Набухли, збільшилися в розмірах, шкірка розм'якла</option>
+                                    <option value="shrunk">Зменшилися в розмірах і затверділи</option>
+                                    <option value="dissolved">Повністю розчинилися у воді</option>
+                                </select>
+                            </div>
+
+                            <!-- Поле 2 -->
+                            <div class="bg-sand-50 p-3.5 rounded-2xl border border-sand-200">
+                                <label class="block font-semibold text-gray-800 mb-1.5">2. Чи вдалося зняти шкірку з пшениці?</label>
+                                <select id="proto-q2" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm focus:border-botanic-500 focus:outline-none">
+                                    <option value="">— Оберіть спостереження —</option>
+                                    <option value="yes">Так, вона знімається легше, ніж у квасолі</option>
+                                    <option value="no">Ні, оплодень щільно зрісся з насінною шкіркою</option>
+                                </select>
+                            </div>
+
+                            <!-- Поле 3 -->
+                            <div class="bg-sand-50 p-3.5 rounded-2xl border border-sand-200">
+                                <label class="block font-semibold text-gray-800 mb-1.5">3. Де міститься запас поживних речовин у квасолі?</label>
+                                <select id="proto-q3" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm focus:border-botanic-500 focus:outline-none">
+                                    <option value="">— Оберіть відповідь —</option>
+                                    <option value="endosperm">В ендоспермі</option>
+                                    <option value="cotyledons">У двох м'ясистих сім'ядолях</option>
+                                    <option value="coat">У насінній шкірці</option>
+                                </select>
+                            </div>
+
+                            <!-- Поле 4 -->
+                            <div class="bg-sand-50 p-3.5 rounded-2xl border border-sand-200">
+                                <label class="block font-semibold text-gray-800 mb-1.5">4. Як називається єдина сім'ядоля пшениці?</label>
+                                <select id="proto-q4" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm focus:border-botanic-500 focus:outline-none">
+                                    <option value="">— Оберіть відповідь —</option>
+                                    <option value="hilum">Рубчик</option>
+                                    <option value="micropyle">Мікропіле</option>
+                                    <option value="scutellum">Щиток</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Повідомлення про результат перевірки протоколу -->
+                        <div id="proto-feedback" class="hidden mt-4 p-3.5 rounded-2xl text-sm font-medium"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ВКЛАДКА 3: ТРЕНАЖЕР «ПІДПИШИ МАЛЮНОК» -->
+        <!-- ===================================================================== -->
+        <section id="tab-trainer" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-3xl border border-botanic-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900">🧩 Тренажер: підпиши частини насінини</h2>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Натисніть на порожній слот (або номер) на малюнку, а потім оберіть правильний термін із банку слів.
+                    </p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="bg-botanic-50 border border-botanic-200 px-4 py-2 rounded-2xl text-center">
+                        <div class="text-xs text-botanic-700 font-semibold">Правильно</div>
+                        <div id="trainer-score" class="text-lg font-extrabold text-botanic-900">0 / 8</div>
+                    </div>
+                    <button onclick="initTrainer()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-sand-100 hover:bg-sand-200 text-gray-800 transition-colors">
+                        🔄 Скинути
+                    </button>
+                </div>
+            </div>
+
+            <!-- Банк термінів -->
+            <div class="bg-sand-100 border border-sand-300 rounded-3xl p-4 sm:p-5">
+                <div class="text-xs font-bold uppercase tracking-wider text-gray-600 mb-3">
+                    1. Спочатку натисніть на слот під малюнком, потім оберіть відповідний термін тут:
+                </div>
+                <div id="trainer-word-bank" class="flex flex-wrap gap-2">
+                    <!-- Генерується JS -->
+                </div>
+            </div>
+
+            <!-- Дві схеми з інтерактивними слотами -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Картка тренажера: Квасоля -->
+                <div class="bg-white rounded-3xl border border-sand-200 p-5 shadow-sm">
+                    <h3 class="font-bold text-gray-900 text-lg mb-3 text-center">Завдання А: Будова насінини квасолі</h3>
+                    <div class="bg-sand-50 rounded-2xl p-3 border border-sand-200 flex justify-center mb-4">
+                        <svg viewBox="0 0 320 220" class="w-full max-w-[320px] h-auto">
+                            <!-- Насінна шкірка -->
+                            <path d="M 135 20 C 195 20, 220 70, 220 115 C 220 165, 190 205, 135 205 C 100 205, 92 170, 105 140 C 115 118, 115 100, 105 78 C 92 48, 100 20, 135 20 Z"
+                                  fill="#9a3412" stroke="#7c2d12" stroke-width="2"/>
+                            <!-- Сім'ядоля -->
+                            <path d="M 136 26 C 188 26, 212 72, 212 115 C 212 160, 184 198, 136 198 C 108 198, 100 166, 112 138 C 121 117, 121 100, 112 79 C 100 50, 108 26, 136 26 Z"
+                                  fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                            <!-- Зародок -->
+                            <path d="M 116 82 C 106 70, 108 50, 120 44 C 126 52, 127 68, 124 84 Z" fill="#86efac" stroke="#15803d" stroke-width="2"/>
+                            <rect x="116" y="82" width="9" height="16" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+                            <path d="M 116 98 C 114 114, 123 126, 133 122 C 136 112, 131 102, 125 98 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.8"/>
+
+                            <!-- Вказівники №1 - №4 -->
+                            <!-- №1: Зародковий корінець -->
+                            <line x1="112" y1="62" x2="55" y2="45" stroke="#1f2937" stroke-width="1.5"/>
+                            <circle cx="42" cy="45" r="14" fill="#386b3e"/>
+                            <text x="42" y="50" fill="white" font-size="13" font-weight="bold" text-anchor="middle">1</text>
+
+                            <!-- №2: Зародкова брунечка -->
+                            <line x1="120" y1="112" x2="55" y2="120" stroke="#1f2937" stroke-width="1.5"/>
+                            <circle cx="42" cy="120" r="14" fill="#386b3e"/>
+                            <text x="42" y="125" fill="white" font-size="13" font-weight="bold" text-anchor="middle">2</text>
+
+                            <!-- №3: Сім'ядоля -->
+                            <line x1="175" y1="100" x2="262" y2="85" stroke="#1f2937" stroke-width="1.5"/>
+                            <circle cx="276" cy="85" r="14" fill="#386b3e"/>
+                            <text x="276" y="90" fill="white" font-size="13" font-weight="bold" text-anchor="middle">3</text>
+
+                            <!-- №4: Насінна шкірка -->
+                            <line x1="216" y1="145" x2="262" y2="155" stroke="#1f2937" stroke-width="1.5"/>
+                            <circle cx="276" cy="155" r="14" fill="#386b3e"/>
+                            <text x="276" y="160" fill="white" font-size="13" font-weight="bold" text-anchor="middle">4</text>
+                        </svg>
+                    </div>
+
+                    <!-- Слоти для відповідей 1-4 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="trainer-slots-bean">
+                        <!-- Генерується JS -->
+                    </div>
+                </div>
+
+                <!-- Картка тренажера: Пшениця -->
+                <div class="bg-white rounded-3xl border border-sand-200 p-5 shadow-sm">
+                    <h3 class="font-bold text-gray-900 text-lg mb-3 text-center">Завдання Б: Будова зернівки пшениці</h3>
+                    <div class="bg-sand-50 rounded-2xl p-3 border border-sand-200 flex justify-center mb-4">
+                        <svg viewBox="0 0 320 220" class="w-full max-w-[320px] h-auto">
+                            <!-- Оплодень і насінна шкірка -->
+                            <path d="M 160 15 C 202 15, 222 58, 222 115 C 222 172, 200 208, 160 208 C 120 208, 98 172, 98 115 C 98 58, 118 15, 160 15 Z"
+                                  fill="#d97706" stroke="#92400e" stroke-width="2.5"/>
+                            <!-- Ендосперм -->
+                            <path d="M 160 22 C 196 22, 214 60, 214 115 C 214 160, 198 192, 172 200 C 168 174, 152 146, 128 138 C 112 132, 106 126, 106 115 C 106 60, 124 22, 160 22 Z"
+                                  fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+                            <!-- Щиток -->
+                            <path d="M 110 132 C 130 136, 155 152, 166 196 C 158 200, 150 200, 144 198 C 138 166, 126 150, 108 144 Z"
+                                  fill="#bef264" stroke="#4d7c0f" stroke-width="2"/>
+                            <!-- Зародок -->
+                            <path d="M 112 146 C 124 148, 134 156, 135 170 C 125 172, 115 165, 111 157 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.8"/>
+                            <path d="M 115 170 L 130 170 L 130 196 C 125 200, 118 200, 115 196 Z" fill="#86efac" stroke="#15803d" stroke-width="1.8"/>
+
+                            <!-- Вказівники №5 - №8 -->
+                            <!-- №5: Оплодень і насінна шкірка -->
+                            <line x1="112" y1="55" x2="55" y2="45" stroke="#1f2937" stroke-width="1.5"/>
+                            <circle cx="42" cy="45" r="14" fill="#b45309"/>
+                            <text x="42" y="50" fill="white" font-size="13" font-weight="bold" text-anchor="middle">5</text>
+
+                            <!-- №6: Щиток -->
+                            <line x1="138" y1="158" x2="55" y2="155" stroke="#1f2937" stroke-width="1.5"/>
+                            <circle cx="42" cy="155" r="14" fill="#b45309"/>
+                            <text x="42" y="160" fill="white" font-size="13" font-weight="bold" text-anchor="middle">6</text>
+
+                            <!-- №7: Ендосперм -->
+                            <line x1="175" y1="80" x2="262" y2="75" stroke="#1f2937" stroke-width="1.5"/>
+                            <circle cx="276" cy="75" r="14" fill="#b45309"/>
+                            <text x="276" y="80" fill="white" font-size="13" font-weight="bold" text-anchor="middle">7</text>
+
+                            <!-- №8: Зародковий корінець -->
+                            <line x1="128" y1="185" x2="262" y2="175" stroke="#1f2937" stroke-width="1.5"/>
+                            <circle cx="276" cy="175" r="14" fill="#b45309"/>
+                            <text x="276" y="180" fill="white" font-size="13" font-weight="bold" text-anchor="middle">8</text>
+                        </svg>
+                    </div>
+
+                    <!-- Слоти для відповідей 5-8 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="trainer-slots-wheat">
+                        <!-- Генерується JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ВКЛАДКА 4: ЕКСПРЕС-ТЕСТ -->
+        <!-- ===================================================================== -->
+        <section id="tab-quiz" class="tab-content hidden max-w-3xl mx-auto space-y-6">
+            <div class="bg-white rounded-3xl border border-botanic-200 p-6 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-botanic-600">Перевірка знань</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-gray-900">Експрес-тест з теми «Насінина»</h2>
+                    </div>
+                    <span class="text-xs font-semibold bg-sand-100 text-gray-700 px-3 py-1.5 rounded-xl border border-sand-200">
+                        6 запитань • 12 балів
+                    </span>
+                </div>
+
+                <!-- Контейнер запитань -->
+                <div id="quiz-questions-container" class="space-y-6 mt-6">
+                    <!-- Генерується JS -->
+                </div>
+
+                <!-- Кнопка завершення тесту -->
+                <div class="mt-8 pt-5 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <p class="text-xs text-gray-500">Натисніть кнопку праворуч, щоб дізнатися свій результат та переглянути пояснення.</p>
+                    <div class="flex gap-3 w-full sm:w-auto">
+                        <button onclick="resetQuiz()" class="w-1/2 sm:w-auto px-5 py-3 rounded-xl text-sm font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors">
+                            Очистити
+                        </button>
+                        <button onclick="submitQuiz()" class="w-1/2 sm:w-auto px-6 py-3 rounded-xl text-sm font-bold bg-botanic-600 hover:bg-botanic-700 text-white shadow-md transition-all">
+                            Завершити тест
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Картка результатів тесту -->
+            <div id="quiz-result-card" class="hidden bg-gradient-to-br from-botanic-800 to-botanic-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <div>
+                        <div class="text-botanic-200 text-sm font-semibold uppercase tracking-wider">Ваш результат</div>
+                        <div id="quiz-score-display" class="text-3xl sm:text-4xl font-extrabold mt-1">12 / 12 балів</div>
+                        <p id="quiz-feedback-msg" class="text-botanic-100 mt-2 text-sm sm:text-base">
+                            Відмінно! Ви чудово засвоїли будову насінин однодольних та дводольних рослин.
+                        </p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-center min-w-[140px]">
+                        <div class="text-xs text-botanic-200">Оцінка за 12-б. шкалою</div>
+                        <div id="quiz-grade-12" class="text-3xl font-black text-lime-300 mt-1">12</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Підвал -->
+    <footer class="bg-sand-100 border-t border-sand-200 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-600">
+            <div>Інтерактивний навчальний посібник з біології • Тема: «Насінина»</div>
+            <div>Лабораторна робота: Дослідження будови насінини квасолі та пшениці</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- ЛОГІКА ДОДАТКУ (JAVASCRIPT) -->
+    <!-- ===================================================================== -->
+    <script>
+        // Стан прогресу учня
+        const appProgress = {
+            theoryExplored: new Set(),
+            labCompleted: false,
+            trainerCompleted: false,
+            quizCompleted: false
+        };
+
+        // 1. БАЗА ДАНИХ СТРУКТУР НАСІНИНИ (ВКЛАДКА 1)
+        const seedPartsData = {
+            seed_coat: {
+                title: "Насінна шкірка",
+                badge: "Захисний покрив (Квасоля)",
+                desc: "Щільний зовнішній покрив насінини, що утворюється з покривів насінного зачатка. У квасолі вона гладенька, забарвлена, а після замочування у воді легко знімається.",
+                func: "Захищає зародок і запас поживних речовин від висихання, механічних пошкоджень та проникнення хвороботворних бактерій і грибів."
+            },
+            hilum: {
+                title: "Рубчик",
+                badge: "Зовнішня ознака (Квасоля)",
+                desc: "Добре помітний світлий слід на увігнутому боці насінини квасолі. Це місце, яким насінина за допомогою насінної ніжки прикріплювалася до стінки плоду (бобу).",
+                func: "Забезпечував надходження поживних речовин від материнської рослини під час дозрівання насінини."
+            },
+            micropyle: {
+                title: "Насінний вхід (Мікропіле)",
+                badge: "Зовнішня ознака (Квасоля)",
+                desc: "Крихітний отвір у насінній шкірці поруч із рубчиком. Якщо стиснути набухлу насінину квасолі, крізь мікропіле виступить крапелька води.",
+                func: "Через цей отвір усередину насінини проникають вода і повітря, необхідні для початку проростання."
+            },
+            cotyledons: {
+                title: "Сім'ядолі (2 шт.)",
+                badge: "Дводольні (Квасоля)",
+                desc: "Перші видозмінені зародкові листки. У квасолі (представника дводольних рослин) їх дві, вони великі, товсті та м'ясисті, оскільки ендосперм у зрілій насінині відсутній.",
+                func: "Містять весь запас поживних речовин (білків та крохмалю), необхідних для живлення зародка під час проростання."
+            },
+            radicle: {
+                title: "Зародковий корінець",
+                badge: "Частина зародка (Спільна)",
+                desc: "Складова частина зародка майбутньої рослини. Під час проростання насінини він рушає в ріст найпершим, прориваючи насінну шкірку.",
+                func: "Закріплює проросток у ґрунті, поглинає воду з розчиненими мінеральними речовинами та дає початок головному кореню."
+            },
+            hypocotyl: {
+                title: "Зародкове стебельце",
+                badge: "Частина зародка (Спільна)",
+                desc: "Невелика осьова частина зародка, яка з'єднує зародковий корінець із зародковою брунечкою та сім'ядолями.",
+                func: "Виносить сім'ядолі або брунечку на поверхню ґрунту та розвивається у стебло молодої рослини."
+            },
+            plumule: {
+                title: "Зародкова брунечка",
+                badge: "Частина зародка (Спільна)",
+                desc: "Верхівкова частина зародка, що складається з конуса наростання та зачатків перших справжніх листочків.",
+                func: "З неї розвивається надземний пагін рослини — стебло з листками."
+            },
+            pericarp_coat: {
+                title: "Зрослі оплодень і насінна шкірка",
+                badge: "Покрив зернівки (Пшениця)",
+                desc: "Пшениця має сухий однонасінний плід — зернівку. У ній шкірястий оплодень настільки щільно зрісся з насінною шкіркою, що відокремити їх неможливо навіть після замочування.",
+                func: "Надійно захищає ендосперм та зародок зернівки від пошкоджень, перепадів температур та пересихання."
+            },
+            endosperm: {
+                title: "Ендосперм",
+                badge: "Запасаюча тканина (Пшениця)",
+                desc: "Особлива запасаюча тканина, яка займає більшу частину об'єму зернівки пшениці (саме з неї отримують біле пшеничне борошно).",
+                func: "Накопичує поживні речовини (переважно крохмаль і білки) для живлення зародка під час проростання."
+            },
+            scutellum: {
+                title: "Щиток (єдина сім'ядоля)",
+                badge: "Однодольні (Пшениця)",
+                desc: "Єдина видозмінена тонка сім'ядоля однодольних рослин, розташована на межі між зародком та ендоспермом зернівки.",
+                func: "Всмоктує розчинені поживні речовини з ендосперму та передає їх до частин зародка, що ростуть."
+            }
+        };
+
+        // Ініціалізація швидких кнопок у вкладці «Теорія»
+        function initTheoryButtons() {
+            const container = document.getElementById('quick-part-buttons');
+            container.innerHTML = '';
+            Object.entries(seedPartsData).forEach(([key, data]) => {
+                const btn = document.createElement('button');
+                btn.textContent = data.title.split(' (')[0];
+                btn.className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-sand-100 hover:bg-botanic-100 text-gray-700 hover:text-botanic-900 border border-sand-200 transition-colors";
+                btn.onclick = () => selectTheoryPart(key);
+                container.appendChild(btn);
+            });
+        }
+
+        // Вибір частини на SVG-схемі
+        function selectTheoryPart(partKey) {
+            const data = seedPartsData[partKey];
+            if (!data) return;
+
+            // Підсвітка всіх відповідних елементів на SVG
+            document.querySelectorAll('.seed-part').forEach(el => {
+                el.classList.remove('seed-part-active');
+                if (el.getAttribute('data-part') === partKey) {
+                    el.classList.add('seed-part-active');
+                }
+            });
+
+            // Оновлення текстової картки
+            document.getElementById('part-badge').textContent = data.badge;
+            document.getElementById('part-title').textContent = data.title;
+            document.getElementById('part-desc').textContent = data.desc;
+            document.getElementById('part-func').textContent = data.func;
+
+            // Оновлення прогресу
+            appProgress.theoryExplored.add(partKey);
+            updateGlobalProgress();
+        }
+
+        // Перемикання вкладок
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap transition-all bg-botanic-700/60 text-botanic-100 hover:bg-botanic-600/80";
+            });
+            document.getElementById(`tab-btn-${tabId}`).className = "tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap transition-all bg-white text-botanic-800 shadow-md";
+        }
+
+        // =====================================================================
+        // 2. ЛОГІКА ВІРТУАЛЬНОЇ ЛАБОРАТОРІЇ
+        // =====================================================================
+        let currentLabStep = 0;
+        let isMagnifierOn = false;
+
+        const labObservations = {
+            1: "<strong>Крок 1 виконано:</strong> Насінини поглинули воду через мікропіле і значно набухли (збільшилися в розмірах). Насінна шкірка квасолі стала м'якою, а зернівка пшениці — пружною. Тепер можна переходити до <strong>Кроку 2</strong>.",
+            2: "<strong>Крок 2 виконано:</strong> Насінна шкірка з набухлої квасолі знялася легко, відкривши гладенькі жовтуваті сім'ядолі. У пшениці покрив зняти неможливо, бо оплодень зрісся з насінною шкіркою. Перейдіть до <strong>Кроку 3</strong>.",
+            3: "<strong>Крок 3 виконано:</strong> Ви розділили дві великі м'ясисті сім'ядолі квасолі! На одній із них чітко видно зеленкуватий зародок (корінець, стебельце та брунечку). Ендосперму немає. Перейдіть до <strong>Кроку 4</strong>.",
+            4: "<strong>Крок 4 виконано:</strong> Зернівку пшениці розрізано вздовж. Більшу частину займає світлий борошнистий <em>ендосперм</em>, а в нижній частині розташований маленький <em>зародок</em> зі <em>щитком</em>. Натисніть <strong>Крок 5</strong>, щоб розглянути деталі під лупою.",
+            5: "<strong>Крок 5 виконано:</strong> Лупу активовано! Уважно роздивіться будову зародків квасолі та пшениці, після чого заповніть <strong>Протокол дослідження</strong> нижче."
+        };
+
+        function executeLabStep(step) {
+            if (step > currentLabStep + 1) return;
+            currentLabStep = step;
+
+            document.getElementById('lab-step-badge').textContent = `Крок ${step} з 5`;
+            document.getElementById('lab-observation-text').innerHTML = labObservations[step];
+
+            // Оновлення стилів кнопок кроків
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.getElementById(`lab-btn-${i}`);
+                const circle = btn.querySelector('span');
+                if (i < step) {
+                    btn.disabled = false;
+                    btn.className = "w-full text-left p-3.5 rounded-2xl border border-emerald-300 bg-emerald-50/70 transition-all flex items-start gap-3";
+                    circle.className = "w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5";
+                    circle.textContent = "✓";
+                } else if (i === step) {
+                    btn.disabled = false;
+                    btn.className = "w-full text-left p-3.5 rounded-2xl border-2 border-botanic-500 bg-botanic-50 transition-all flex items-start gap-3";
+                    circle.className = "w-6 h-6 rounded-full bg-botanic-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5";
+                    circle.textContent = i;
+                } else if (i === step + 1) {
+                    btn.disabled = false;
+                    btn.className = "w-full text-left p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-50/60 hover:bg-amber-50 cursor-pointer transition-all flex items-start gap-3 shadow-sm";
+                    circle.className = "w-6 h-6 rounded-full bg-amber-500 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5";
+                    circle.textContent = i;
+                }
+            }
+
+            // Візуальні ефекти в SVG-лабораторії
+            if (step >= 1) {
+                document.getElementById('lab-water').style.opacity = '0.55';
+                document.getElementById('lab-bean-group').setAttribute('transform', 'translate(175, 175) scale(1.18)');
+                document.getElementById('lab-wheat-group').setAttribute('transform', 'translate(425, 175) scale(1.18)');
+            }
+            if (step === 2) {
+                document.getElementById('lab-bean-whole').style.opacity = '0';
+                document.getElementById('lab-bean-peeled-coat').style.opacity = '1';
+                document.getElementById('lab-bean-cotyledon-closed').style.opacity = '1';
+            }
+            if (step >= 3) {
+                document.getElementById('lab-bean-whole').style.opacity = '0';
+                document.getElementById('lab-bean-cotyledon-closed').style.opacity = '0';
+                document.getElementById('lab-bean-peeled-coat').style.opacity = '1';
+                document.getElementById('lab-bean-opened').style.opacity = '1';
+            }
+            if (step >= 4) {
+                document.getElementById('lab-wheat-whole').style.opacity = '0';
+                document.getElementById('lab-wheat-cut').style.opacity = '1';
+            }
+            if (step === 5 && !isMagnifierOn) {
+                toggleMagnifier();
+            }
+        }
+
+        // Увімкнення/вимкнення режиму лупи
+        function toggleMagnifier() {
+            isMagnifierOn = !isMagnifierOn;
+            const svg = document.getElementById('lab-svg');
+            const btn = document.getElementById('magnifier-toggle-btn');
+            const badge = document.getElementById('magnifier-badge');
+
+            if (isMagnifierOn) {
+                svg.style.transform = 'scale(1.38)';
+                svg.style.transformOrigin = 'center 58%';
+                btn.innerHTML = '<span>🔍</span> Лупа: УВІМК (1.4×)';
+                btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-botanic-600 text-white shadow-sm transition-all flex items-center gap-1.5";
+                badge.classList.remove('hidden');
+            } else {
+                svg.style.transform = 'scale(1)';
+                btn.innerHTML = '<span>🔍</span> Лупа: ВИМК';
+                btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold border border-botanic-300 bg-botanic-50 text-botanic-800 hover:bg-botanic-100 transition-all flex items-center gap-1.5";
+                badge.classList.add('hidden');
+            }
+        }
+
+        // Скидання лабораторної роботи
+        function resetLab() {
+            currentLabStep = 0;
+            if (isMagnifierOn) toggleMagnifier();
+
+            document.getElementById('lab-step-badge').textContent = 'Крок 1 з 5';
+            document.getElementById('lab-observation-text').innerHTML = 'На чашці Петрі знаходяться сухі насінини квасолі та зернівки пшениці. Вони тверді, мають невеликий об\'єм та перебувають у стані спокою. Натисніть <strong>«Крок 1»</strong>, щоб налити води.';
+
+            document.getElementById('lab-water').style.opacity = '0';
+            document.getElementById('lab-bean-group').setAttribute('transform', 'translate(175, 175) scale(1)');
+            document.getElementById('lab-wheat-group').setAttribute('transform', 'translate(425, 175) scale(1)');
+
+            document.getElementById('lab-bean-whole').style.opacity = '1';
+            document.getElementById('lab-bean-peeled-coat').style.opacity = '0';
+            document.getElementById('lab-bean-cotyledon-closed').style.opacity = '0';
+            document.getElementById('lab-bean-opened').style.opacity = '0';
+
+            document.getElementById('lab-wheat-whole').style.opacity = '1';
+            document.getElementById('lab-wheat-cut').style.opacity = '0';
+
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.getElementById(`lab-btn-${i}`);
+                const circle = btn.querySelector('span');
+                circle.textContent = i;
+                if (i === 1) {
+                    btn.disabled = false;
+                    btn.className = "w-full text-left p-3.5 rounded-2xl border-2 border-botanic-500 bg-botanic-50 transition-all flex items-start gap-3";
+                    circle.className = "w-6 h-6 rounded-full bg-botanic-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5";
+                } else {
+                    btn.disabled = true;
+                    btn.className = "w-full text-left p-3.5 rounded-2xl border border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed transition-all flex items-start gap-3";
+                    circle.className = "w-6 h-6 rounded-full bg-gray-400 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5";
+                }
+            }
+        }
+
+        // Перевірка протоколу лабораторної роботи
+        function checkLabProtocol() {
+            const q1 = document.getElementById('proto-q1').value;
+            const q2 = document.getElementById('proto-q2').value;
+            const q3 = document.getElementById('proto-q3').value;
+            const q4 = document.getElementById('proto-q4').value;
+
+            const feedback = document.getElementById('proto-feedback');
+            feedback.classList.remove('hidden');
+
+            if (!q1 || !q2 || !q3 || !q4) {
+                feedback.className = "mt-4 p-3.5 rounded-2xl text-sm font-medium bg-amber-100 text-amber-900 border border-amber-300";
+                feedback.textContent = "⚠️ Будь ласка, дайте відповіді на всі 4 пункти протоколу перед перевіркою.";
+                return;
+            }
+
+            let correct = 0;
+            if (q1 === 'swelled') correct++;
+            if (q2 === 'no') correct++;
+            if (q3 === 'cotyledons') correct++;
+            if (q4 === 'scutellum') correct++;
+
+            if (correct === 4) {
+                feedback.className = "mt-4 p-3.5 rounded-2xl text-sm font-bold bg-emerald-100 text-emerald-900 border border-emerald-300";
+                feedback.textContent = "🎉 Бездоганно (4/4)! Протокол лабораторної роботи заповнено абсолютно правильно.";
+                appProgress.labCompleted = true;
+                updateGlobalProgress();
+            } else {
+                feedback.className = "mt-4 p-3.5 rounded-2xl text-sm font-medium bg-rose-100 text-rose-900 border border-rose-300";
+                feedback.textContent = `Правильних відповідей: ${correct} із 4. Перевірте спостереження в лабораторії та виправте неточності!`;
+            }
+        }
+
+        // =====================================================================
+        // 3. ТРЕНАЖЕР «ПІДПИШИ МАЛЮНОК»
+        // =====================================================================
+        const trainerItems = [
+            { id: 1, group: 'bean', answer: 'Зародковий корінець' },
+            { id: 2, group: 'bean', answer: 'Зародкова брунечка' },
+            { id: 3, group: 'bean', answer: "Сім'ядоля" },
+            { id: 4, group: 'bean', answer: 'Насінна шкірка' },
+            { id: 5, group: 'wheat', answer: 'Оплодень і шкірка' },
+            { id: 6, group: 'wheat', answer: 'Щиток' },
+            { id: 7, group: 'wheat', answer: 'Ендосперм' },
+            { id: 8, group: 'wheat', answer: 'Зародковий корінець' }
+        ];
+
+        const trainerWordOptions = [
+            'Зародковий корінець',
+            'Зародкова брунечка',
+            "Сім'ядоля",
+            'Насінна шкірка',
+            'Оплодень і шкірка',
+            'Щиток',
+            'Ендосперм'
+        ];
+
+        let activeTrainerSlot = 1;
+        let userTrainerAnswers = {};
+
+        function initTrainer() {
+            activeTrainerSlot = 1;
+            userTrainerAnswers = {};
+            renderTrainer();
+        }
+
+        function selectTrainerSlot(slotId) {
+            activeTrainerSlot = slotId;
+            renderTrainer();
+        }
+
+        function assignTrainerWord(word) {
+            if (!activeTrainerSlot) return;
+            userTrainerAnswers[activeTrainerSlot] = word;
+
+            // Автоматично переходимо до наступного незаповненого слоту
+            const nextEmpty = trainerItems.find(item => !userTrainerAnswers[item.id] || userTrainerAnswers[item.id] !== item.answer);
+            if (nextEmpty) {
+                activeTrainerSlot = nextEmpty.id;
+            }
+            renderTrainer();
+        }
+
+        function renderTrainer() {
+            // Рендер банку слів
+            const bankEl = document.getElementById('trainer-word-bank');
+            bankEl.innerHTML = '';
+            trainerWordOptions.forEach(word => {
+                const btn = document.createElement('button');
+                btn.textContent = word;
+                btn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-botanic-600 hover:text-white text-gray-800 border border-sand-300 shadow-sm transition-all active:scale-95";
+                btn.onclick = () => assignTrainerWord(word);
+                bankEl.appendChild(btn);
+            });
+
+            // Рендер слотів
+            const beanContainer = document.getElementById('trainer-slots-bean');
+            const wheatContainer = document.getElementById('trainer-slots-wheat');
+            beanContainer.innerHTML = '';
+            wheatContainer.innerHTML = '';
+
+            let correctCount = 0;
+
+            trainerItems.forEach(item => {
+                const userAns = userTrainerAnswers[item.id];
+                const isCorrect = userAns === item.answer;
+                if (isCorrect) correctCount++;
+
+                const isSelected = activeTrainerSlot === item.id;
+                const badgeColor = item.group === 'bean' ? 'bg-botanic-700' : 'bg-amber-700';
+
+                let slotStyle = "border-gray-300 bg-gray-50 text-gray-500";
+                let statusIcon = "";
+
+                if (userAns) {
+                    if (isCorrect) {
+                        slotStyle = "border-emerald-500 bg-emerald-50 text-emerald-900 font-bold";
+                        statusIcon = "✅";
+                    } else {
+                        slotStyle = "border-rose-400 bg-rose-50 text-rose-800 font-semibold";
+                        statusIcon = "❌";
+                    }
+                }
+                if (isSelected) {
+                    slotStyle += " ring-2 ring-botanic-500 border-botanic-600";
+                }
+
+                const slotBtn = document.createElement('button');
+                slotBtn.onclick = () => selectTrainerSlot(item.id);
+                slotBtn.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border text-left text-xs sm:text-sm transition-all ${slotStyle}`;
+                slotBtn.innerHTML = `
+                    <div class="flex items-center gap-2 truncate">
+                        <span class="w-6 h-6 rounded-full ${badgeColor} text-white text-xs font-bold flex items-center justify-center shrink-0">${item.id}</span>
+                        <span class="truncate">${userAns ? userAns : 'Натисніть, щоб обрати...'}</span>
+                    </div>
+                    <span>${statusIcon}</span>
+                `;
+
+                if (item.group === 'bean') {
+                    beanContainer.appendChild(slotBtn);
+                } else {
+                    wheatContainer.appendChild(slotBtn);
+                }
+            });
+
+            document.getElementById('trainer-score').textContent = `${correctCount} / 8`;
+            if (correctCount === 8) {
+                appProgress.trainerCompleted = true;
+                updateGlobalProgress();
+            }
+        }
+
+        // =====================================================================
+        // 4. ЕКСПРЕС-ТЕСТ (6 ЗАПИТАНЬ)
+        // =====================================================================
+        const quizQuestions = [
+            {
+                id: 1,
+                question: "1. З яких головних частин складається насінина квіткової рослини?",
+                options: [
+                    "Насінної шкірки, зародка та запасу поживних речовин",
+                    "Листка, стебла, квітки та кореня",
+                    "Оплодня, тичинок, маточки та пелюсток"
+                ],
+                correctIndex: 0,
+                explanation: "Будь-яка насінина має захисний покрив (насінну шкірку), зародок майбутньої рослини та запас поживних речовин (у сім'ядолях або ендоспермі)."
+            },
+            {
+                id: 2,
+                question: "2. Де міститься запас поживних речовин у насінині квасолі?",
+                options: [
+                    "В ендоспермі",
+                    "У насінній шкірці",
+                    "Безпосередньо у двох м'ясистих сім'ядолях"
+                ],
+                correctIndex: 2,
+                explanation: "У квасолі (представника дводольних) ендосперм під час дозрівання поглинається зародком, тому поживні речовини накопичуються у двох великих сім'ядолях."
+            },
+            {
+                id: 3,
+                question: "3. Бліц-порівняння: Оберіть рядок, де вказано ознаки саме ПШЕНИЦІ (а не квасолі):",
+                options: [
+                    "Дві сім'ядолі, шкірка легко знімається після замочування",
+                    "Одна сім'ядоля (щиток), запас речовин в ендоспермі, оплодень зрісся зі шкіркою",
+                    "Немає зародкового корінця та ендосперму"
+                ],
+                correctIndex: 1,
+                explanation: "Пшениця належить до однодольних рослин: її плід — зернівка, де оплодень зрісся зі шкіркою, є ендосперм та одна сім'ядоля у вигляді щитка."
+            },
+            {
+                id: 4,
+                question: "4. Яка частина зародка першою прориває насінну шкірку під час проростання насінини?",
+                options: [
+                    "Зародкова брунечка",
+                    "Зародковий корінець",
+                    "Щиток"
+                ],
+                correctIndex: 1,
+                explanation: "Першим завжди проростає зародковий корінець, щоб закріпити молоду рослину в ґрунті та забезпечити її водою."
+            },
+            {
+                id: 5,
+                question: "5. Як називається отвір у насінній шкірці квасолі, крізь який усередину проникають вода та повітря?",
+                options: [
+                    "Насінний вхід (мікропіле)",
+                    "Рубчик",
+                    "Продих"
+                ],
+                correctIndex: 0,
+                explanation: "Насінний вхід (мікропіле) — це невеликий отвір поруч із рубчиком, через який вода потрапляє до зародка."
+            },
+            {
+                id: 6,
+                question: "6. Яку функцію виконує щиток у зернівці пшениці?",
+                options: [
+                    "Захищає зернівку від висихання взимку",
+                    "Всмоктує поживні речовини з ендосперму та передає їх зародку",
+                    "Утворює кореневі волоски"
+                ],
+                correctIndex: 1,
+                explanation: "Щиток — це видозмінена єдина сім'ядоля злаків, яка працює як посередник, передаючи поживні речовини з ендосперму до зародка."
+            }
+        ];
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-questions-container');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((q, qIdx) => {
+                const card = document.createElement('div');
+                card.className = "bg-sand-50/70 border border-sand-200 rounded-2xl p-4 sm:p-5";
+                card.innerHTML = `
+                    <div class="font-bold text-gray-900 text-sm sm:text-base mb-3">${q.question}</div>
+                    <div class="space-y-2" id="quiz-options-${q.id}">
+                        ${q.options.map((opt, optIdx) => `
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200 hover:border-botanic-400 cursor-pointer transition-all text-sm">
+                                <input type="radio" name="quiz-q-${q.id}" value="${optIdx}" class="w-4 h-4 text-botanic-600 focus:ring-botanic-500">
+                                <span class="text-gray-800">${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div id="quiz-exp-${q.id}" class="hidden mt-3 p-3 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            let answeredAll = true;
+
+            quizQuestions.forEach(q => {
+                const selected = document.querySelector(`input[name="quiz-q-${q.id}"]:checked`);
+                if (!selected) answeredAll = false;
+            });
+
+            if (!answeredAll) {
+                const resCard = document.getElementById('quiz-result-card');
+                resCard.classList.remove('hidden');
+                resCard.className = "bg-amber-100 border border-amber-300 text-amber-950 rounded-3xl p-5 shadow-sm";
+                resCard.innerHTML = `<div class="font-bold text-base">⚠️ Увага! Будь ласка, дайте відповіді на всі 6 запитань тесту, щоб отримати оцінку.</div>`;
+                return;
+            }
+
+            quizQuestions.forEach(q => {
+                const selected = document.querySelector(`input[name="quiz-q-${q.id}"]:checked`);
+                const val = parseInt(selected.value, 10);
+                const expEl = document.getElementById(`quiz-exp-${q.id}`);
+                expEl.classList.remove('hidden');
+
+                if (val === q.correctIndex) {
+                    score += 2;
+                    expEl.className = "mt-3 p-3 rounded-xl text-xs sm:text-sm bg-emerald-100 text-emerald-900 border border-emerald-200";
+                    expEl.innerHTML = `<strong>✅ Правильно!</strong> ${q.explanation}`;
+                } else {
+                    expEl.className = "mt-3 p-3 rounded-xl text-xs sm:text-sm bg-rose-100 text-rose-900 border border-rose-200";
+                    expEl.innerHTML = `<strong>❌ Помилка.</strong> Правильна відповідь: <em>«${q.options[q.correctIndex]}»</em>. ${q.explanation}`;
+                }
+            });
+
+            const resCard = document.getElementById('quiz-result-card');
+            resCard.classList.remove('hidden');
+            resCard.className = "bg-gradient-to-br from-botanic-800 to-botanic-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl";
+
+            let msg = "Чудовий результат! Ви на відмінно опанували тему «Насінина».";
+            if (score < 8) msg = "Гарна спроба! Перегляньте пояснення до помилок та повторіть схеми у першій вкладці.";
+            else if (score < 12) msg = "Дуже добре! Ви впевнено розрізняєте будову насінини квасолі та пшениці.";
+
+            resCard.innerHTML = `
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <div>
+                        <div class="text-botanic-200 text-sm font-semibold uppercase tracking-wider">Тест завершено</div>
+                        <div class="text-3xl sm:text-4xl font-extrabold mt-1">${score} / 12 балів</div>
+                        <p class="text-botanic-100 mt-2 text-sm sm:text-base">${msg}</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-center min-w-[140px]">
+                        <div class="text-xs text-botanic-200">Оцінка</div>
+                        <div class="text-3xl font-black text-lime-300 mt-1">${score}</div>
+                    </div>
+                </div>
+            `;
+
+            appProgress.quizCompleted = true;
+            updateGlobalProgress();
+        }
+
+        function resetQuiz() {
+            renderQuiz();
+            document.getElementById('quiz-result-card').classList.add('hidden');
+        }
+
+        // Оновлення загального прогресу в шапці
+        function updateGlobalProgress() {
+            let percent = 0;
+            // До 25% за вивчення теорії (мінімум 4 структури)
+            const theoryRatio = Math.min(appProgress.theoryExplored.size / 4, 1);
+            percent += Math.round(theoryRatio * 25);
+
+            if (appProgress.labCompleted) percent += 25;
+            if (appProgress.trainerCompleted) percent += 25;
+            if (appProgress.quizCompleted) percent += 25;
+
+            document.getElementById('global-progress-text').textContent = `${percent}% виконано`;
+            document.getElementById('global-progress-bar').style.width = `${percent}%`;
+        }
+
+        // Запуск при завантаженні сторінки
+        window.onload = function () {
+            initTheoryButtons();
+            initTrainer();
+            renderQuiz();
+            // Автоматично обираємо першу структуру для прикладу
+            selectTheoryPart('cotyledons');
+        };
+    </script>
+</body>
+</html>
